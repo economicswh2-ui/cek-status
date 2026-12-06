@@ -1,0 +1,3087 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cek Status Pengerjaan — SAS Ekonomi X</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light dark;
+--bg:#F2F5FB;--ink:#1A1A2E;--soft:#5A6478;--card:#fff;--line:#D9E0EA;--alt:#EEF2F8;--ok:#1B8A4B;--okbg:#E4F6EA;--no:#C62828;--nobg:#FDE8E8;--ac:#1565C0;--sh:0 4px 16px rgba(20,30,60,.08)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1320;--ink:#E9EDF6;--soft:#A5B0C5;--card:#1A2133;--line:#2D3750;--alt:#232C42;--okbg:#14352A;--nobg:#3B1D22;--sh:0 4px 16px rgba(0,0,0,.35)}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Inter',system-ui,sans-serif;line-height:1.5}
+.wrap{max-width:760px;margin:0 auto;padding:18px 16px 40px}
+h1{font-size:1.25rem;margin:4px 0 2px}
+.sub{color:var(--soft);font-size:.86rem;margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:var(--sh);margin-bottom:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+select,input[type="search"]{font:inherit;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--alt);color:var(--ink);flex:1;min-width:140px}
+button{font:inherit;font-weight:600;padding:9px 14px;border-radius:10px;border:1px solid var(--line);background:var(--alt);color:var(--ink);cursor:pointer}
+button.ac{background:var(--ac);color:#fff;border-color:var(--ac)}
+.meta{font-size:.78rem;color:var(--soft);margin-top:8px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--ok);display:inline-block;animation:p 1.6s ease-in-out infinite}
+@keyframes p{0%,100%{opacity:1}50%{opacity:.25}}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.gcell{background:var(--alt);border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer;text-align:left}
+.gcell:hover{border-color:var(--ac)}
+.gcell b{display:block;font-size:.95rem;margin-bottom:4px}
+.gcell span{font-size:.78rem;color:var(--soft)}
+.bar{height:6px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:7px}
+.bar i{display:block;height:100%;background:var(--ok)}
+.sum{font-weight:700;font-size:1.02rem;margin:2px 0 10px}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+th{color:var(--soft);font-weight:600;font-size:.78rem;text-transform:uppercase}
+.pill{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:99px;font-size:.78rem;font-weight:700;white-space:nowrap}
+.pill.ok{background:var(--okbg);color:var(--ok)}
+.pill.no{background:var(--nobg);color:var(--no)}
+.small{color:var(--soft);font-size:.78rem}
+.back{background:none;border:none;color:var(--ac);font-weight:600;padding:0;cursor:pointer;font-size:.88rem;margin-bottom:10px}
+.err{background:var(--nobg);color:var(--no);border-radius:12px;padding:12px 14px;font-size:.86rem}
+.warnbox{background:#fff6e0;color:#5a3d00;border:1px solid #f0c766;border-left:5px solid #e2a000;border-radius:10px;padding:10px 12px;font-size:.82rem;margin-bottom:14px}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .warnbox{background:#2a1b06;color:#ffd98a;border-color:#6b4a12;border-left-color:#ffb020}}
+.tw{overflow-x:auto}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+
+<script>
+/* ===== Roster siswa X-E1 s.d. X-E12 (dari file absensi) ===== */
+var ROSTER = {
+ "X-E1": [
+  {
+   "no": 1,
+   "nis": 24385,
+   "nama": "ABDURRAHMAN KHADAFI",
+   "lp": "L"
+  },
+  {
+   "no": 2,
+   "nis": 24386,
+   "nama": "ACHMAD MISWAN NURCAHYO",
+   "lp": "L"
+  },
+  {
+   "no": 3,
+   "nis": 24387,
+   "nama": "ADINDA GITA FAIRUZA",
+   "lp": "P"
+  },
+  {
+   "no": 4,
+   "nis": 24388,
+   "nama": "AHMAD AR-RAFAI ABDUL AZIZ",
+   "lp": "L"
+  },
+  {
+   "no": 5,
+   "nis": 24389,
+   "nama": "AIKO RAMADHANIA NURIL AKHYAR",
+   "lp": "P"
+  },
+  {
+   "no": 6,
+   "nis": 24390,
+   "nama": "AKMA AFHAM UKASYAH RAFFA",
+   "lp": "L"
+  },
+  {
+   "no": 7,
+   "nis": 24391,
+   "nama": "ALTAF ZAFI AMIR",
+   "lp": "L"
+  },
+  {
+   "no": 8,
+   "nis": 24392,
+   "nama": "ALVINO GANENDRA VALESKA IRAWAN",
+   "lp": "L"
+  },
+  {
+   "no": 9,
+   "nis": 24393,
+   "nama": "AMERTA PUTRA WIJAYA",
+   "lp": "L"
+  },
+  {
+   "no": 10,
+   "nis": 24394,
+   "nama": "ANGGITA DWI PUSPITASARI",
+   "lp": "P"
+  },
+  {
+   "no": 11,
+   "nis": 24395,
+   "nama": "ANISA ROHMAH OKTAVIA",
+   "lp": "P"
+  },
+  {
+   "no": 12,
+   "nis": 24396,
+   "nama": "ARINA MAQSHUROTUL FILCHIYA",
+   "lp": "P"
+  },
+  {
+   "no": 13,
+   "nis": 24397,
+   "nama": "DIAN AGAMI ISLAM",
+   "lp": "P"
+  },
+  {
+   "no": 14,
+   "nis": 24398,
+   "nama": "DIANDIN AZZAHRAH RAMADHANI",
+   "lp": "P"
+  },
+  {
+   "no": 15,
+   "nis": 24399,
+   "nama": "FID'DELIA AYU ARMADANI",
+   "lp": "P"
+  },
+  {
+   "no": 16,
+   "nis": 24400,
+   "nama": "FITRIANA DWILINGGA LESTARI",
+   "lp": "P"
+  },
+  {
+   "no": 17,
+   "nis": 24401,
+   "nama": "FITRIYAH NABILAH PUTRI",
+   "lp": "P"
+  },
+  {
+   "no": 18,
+   "nis": 24402,
+   "nama": "KAYLA AGUNG AISYAH NARA",
+   "lp": "P"
+  },
+  {
+   "no": 19,
+   "nis": 24403,
+   "nama": "KEYZA ASSYFA RACHMA PUTRI",
+   "lp": "P"
+  },
+  {
+   "no": 20,
+   "nis": 24404,
+   "nama": "LAILA NUR IZZATI",
+   "lp": "P"
+  },
+  {
+   "no": 21,
+   "nis": 24405,
+   "nama": "M MAKARIM ALIF",
+   "lp": "L"
+  },
+  {
+   "no": 22,
+   "nis": 24406,
+   "nama": "MARISCHA NAYSA RAHMA",
+   "lp": "P"
+  },
+  {
+   "no": 23,
+   "nis": 24407,
+   "nama": "MAULIDAH NABILA KARIMAH",
+   "lp": "P"
+  },
+  {
+   "no": 24,
+   "nis": 24408,
+   "nama": "MEILANY ASMAUL KUSUMA WIJAYANTI",
+   "lp": "P"
+  },
+  {
+   "no": 25,
+   "nis": 24409,
+   "nama": "MOHAMMAD RIZKY",
+   "lp": "L"
+  },
+  {
+   "no": 26,
+   "nis": 24410,
+   "nama": "MUHAMMAD IQBAAL FERDIAN SAPUTRO",
+   "lp": "L"
+  },
+  {
+   "no": 27,
+   "nis": 24411,
+   "nama": "NABILA AYU ZALFA ANINDITA",
+   "lp": "P"
+  },
+  {
+   "no": 28,
+   "nis": 24412,
+   "nama": "NARA AZALIA SALSABILA RAMADHANI",
+   "lp": "P"
+  },
+  {
+   "no": 29,
+   "nis": 24413,
+   "nama": "NATASA INDRA PUTRI",
+   "lp": "P"
+  },
+  {
+   "no": 30,
+   "nis": 24414,
+   "nama": "NAUFAL SYAMIL ADZ DZAKI",
+   "lp": "L"
+  },
+  {
+   "no": 31,
+   "nis": 24415,
+   "nama": "NAYLA RAMADHANI PUTRI",
+   "lp": "P"
+  },
+  {
+   "no": 32,
+   "nis": 24416,
+   "nama": "NOER AISYAH OKTAVIA",
+   "lp": "P"
+  },
+  {
+   "no": 33,
+   "nis": 24417,
+   "nama": "RAIHAN ADI FARIANSYAH",
+   "lp": "L"
+  },
+  {
+   "no": 34,
+   "nis": 24418,
+   "nama": "RHARAS SEKAR KEMUNINGTYAS",
+   "lp": "P"
+  },
+  {
+   "no": 35,
+   "nis": 24419,
+   "nama": "RIZKY MAULITA BERKAH PRASETYA",
+   "lp": "P"
+  },
+  {
+   "no": 36,
+   "nis": 24420,
+   "nama": "SAFA PUTRI RAHMADHANI",
+   "lp": "P"
+  },
+  {
+   "no": 37,
+   "nis": 24421,
+   "nama": "SALSABILA PUTRI FIRDHAUSYAH",
+   "lp": "P"
+  },
+  {
+   "no": 38,
+   "nis": 24422,
+   "nama": "SALSABILLA PUTRI YULIANTO",
+   "lp": "P"
+  }
+ ],
+ "X-E2": [
+  {
+   "no": 1,
+   "nis": 24423,
+   "nama": "ABDULLAH RAIHAN MU'AMMAR HANAFI",
+   "lp": "L"
+  },
+  {
+   "no": 2,
+   "nis": 24424,
+   "nama": "ACHMAD FADHIL",
+   "lp": "L"
+  },
+  {
+   "no": 3,
+   "nis": 24425,
+   "nama": "ACYLA DWI ANGGRAINI NUR SAFA",
+   "lp": "P"
+  },
+  {
+   "no": 4,
+   "nis": 24426,
+   "nama": "ANGELITA LARASATI SUWARNO PUTRI",
+   "lp": "P"
+  },
+  {
+   "no": 5,
+   "nis": 24427,
+   "nama": "ASNA MAHIRA MAULIDA",
+   "lp": "P"
+  },
+  {
+   "no": 6,
+   "nis": 24428,
+   "nama": "DAFINA FITRI AULIYA",
+   "lp": "P"
+  },
+  {
+   "no": 7,
+   "nis": 24429,
+   "nama": "EVA LAILATUL MUFIDAH",
+   "lp": "P"
+  },
+  {
+   "no": 8,
+   "nis": 24430,
+   "nama": "FAHMIDA GHANIYAH WATSIQAH",
+   "lp": "P"
+  },
+  {
+   "no": 9,
+   "nis": 24431,
+   "nama": "FARDAN ABDULLOH PUTRA",
+   "lp": "L"
+  },
+  {
+   "no": 10,
+   "nis": 24432,
+   "nama": "FIRMANSYAH MAULTAZAMMIL L AZKHA",
+   "lp": "L"
+  },
+  {
+   "no": 11,
+   "nis": 24433,
+   "nama": "INDIRA RISNA LARASATI",
+   "lp": "P"
+  },
+  {
+   "no": 12,
+   "nis": 24434,
+   "nama": "JANATAN ADNIN AZ-ZAM",
+   "lp": "L"
+  },
+  {
+   "no": 13,
+   "nis": 24435,
+   "nama": "JIBRAN IRZA IBRAHIM",
+   "lp": "L"
+  },
+  {
+   "no": 14,
+   "nis": 24436,
+   "nama": "KAYLA DWI PUTRI AFRILIAN",
+   "lp": "P"
+  },
+  {
+   "no": 15,
+   "nis": 24437,
+   "nama": "M. DAVINZA ABIYU A",
+   "lp": "L"
+  },
+  {
+   "no": 16,
+   "nis": 24438,
+   "nama": "MARITZA ARMITA JULIANA",
+   "lp": "P"
+  },
+  {
+   "no": 17,
+   "nis": 24439,
+   "nama": "MEGA APRILIA",
+   "lp": "P"
+  },
+  {
+   "no": 18,
+   "nis": 24440,
+   "nama": "MERYSCA ADEL VALENZIA",
+   "lp": "P"
+  },
+  {
+   "no": 19,
+   "nis": 24441,
+   "nama": "MOCH. ADITYA FIRMANSYAH",
+   "lp": "L"
+  },
+  {
+   "no": 20,
+   "nis": 24442,
+   "nama": "MUHAMAD YUSUF IBRAHIM",
+   "lp": "L"
+  },
+  {
+   "no": 21,
+   "nis": 24443,
+   "nama": "MUHAMMAD ARDIANSYAH ALHAFIZI",
+   "lp": "L"
+  },
+  {
+   "no": 22,
+   "nis": 24444,
+   "nama": "MUHAMMAD FAHRESI UTOMO",
+   "lp": "L"
+  },
+  {
+   "no": 23,
+   "nis": 24445,
+   "nama": "MUHAMMAD NIZAM ASSHOFA",
+   "lp": "L"
+  },
+  {
+   "no": 24,
+   "nis": 24446,
+   "nama": "MUHAMMAD SYAHRIL DZIL JABBAR",
+   "lp": "L"
+  },
+  {
+   "no": 25,
+   "nis": 24447,
+   "nama": "NAJWA CARISSA AISHARAH SAVA",
+   "lp": "P"
+  },
+  {
+   "no": 26,
+   "nis": 24448,
+   "nama": "NASYA PUTRI AYUNDAH",
+   "lp": "P"
+  },
+  {
+   "no": 27,
+   "nis": 24449,
+   "nama": "NAURA FITRIA PUTRI",
+   "lp": "P"
+  },
+  {
+   "no": 28,
+   "nis": 24450,
+   "nama": "NUR ANISA TRIPRAMARIA RAHMA",
+   "lp": "P"
+  },
+  {
+   "no": 29,
+   "nis": 24451,
+   "nama": "RAIHANAH ARTANTI",
+   "lp": "P"
+  },
+  {
+   "no": 30,
+   "nis": 24452,
+   "nama": "RAISSA AURELLIA MUSDHALIFAH",
+   "lp": "P"
+  },
+  {
+   "no": 31,
+   "nis": 24453,
+   "nama": "RIZKULLOH IZZATUL 'IBAD",
+   "lp": "L"
+  },
+  {
+   "no": 32,
+   "nis": 24454,
+   "nama": "SALWA AZKA RAIHANA",
+   "lp": "P"
+  },
+  {
+   "no": 33,
+   "nis": 24455,
+   "nama": "SINTYA NUR HIDAYAH",
+   "lp": "P"
+  },
+  {
+   "no": 34,
+   "nis": 24456,
+   "nama": "SITI NIKMATIS SABILAH",
+   "lp": "P"
+  },
+  {
+   "no": 35,
+   "nis": 24457,
+   "nama": "SITI SHOFIE AMALIAH",
+   "lp": "P"
+  },
+  {
+   "no": 36,
+   "nis": 24458,
+   "nama": "TALISTA YUNIS RAHAYU",
+   "lp": "P"
+  },
+  {
+   "no": 37,
+   "nis": 24459,
+   "nama": "VANESSA NAFILATUL MAGHFIROH",
+   "lp": "P"
+  },
+  {
+   "no": 38,
+   "nis": 24460,
+   "nama": "VIOLA AYU WANDARI",
+   "lp": "P"
+  }
+ ],
+ "X-E3": [
+  {
+   "no": 1,
+   "nis": 24461,
+   "nama": "ADINDA CHUMAYRA AZZAHRA",
+   "lp": "P"
+  },
+  {
+   "no": 2,
+   "nis": 24462,
+   "nama": "AHMAD LUIS MARCHELL",
+   "lp": "L"
+  },
+  {
+   "no": 3,
+   "nis": 24463,
+   "nama": "AISAH RAHMADANI KUSTIANTI",
+   "lp": "P"
+  },
+  {
+   "no": 4,
+   "nis": 24464,
+   "nama": "ARIFANDO MARENDHA KURNIAWAN",
+   "lp": "L"
+  },
+  {
+   "no": 5,
+   "nis": 24465,
+   "nama": "ASHYFFA SYBILLA RAMADHINA",
+   "lp": "P"
+  },
+  {
+   "no": 6,
+   "nis": 24466,
+   "nama": "ASSYIFA PUTRI ISLAMI",
+   "lp": "P"
+  },
+  {
+   "no": 7,
+   "nis": 24467,
+   "nama": "BYANKA ZAHIRA PUTRI",
+   "lp": "P"
+  },
+  {
+   "no": 8,
+   "nis": 24468,
+   "nama": "CARISSA PUTRI AJI",
+   "lp": "P"
+  },
+  {
+   "no": 9,
+   "nis": 24469,
+   "nama": "CILLA SARI DEWI",
+   "lp": "P"
+  },
+  {
+   "no": 10,
+   "nis": 24470,
+   "nama": "CINTA BHILFA PUTRI WINARTO",
+   "lp": "P"
+  },
+  {
+   "no": 11,
+   "nis": 24471,
+   "nama": "DINDA PUTRI IZZATY",
+   "lp": "P"
+  },
+  {
+   "no": 12,
+   "nis": 24472,
+   "nama": "ELORA LUNA NUALA ARIEF",
+   "lp": "P"
+  },
+  {
+   "no": 13,
+   "nis": 24473,
+   "nama": "FARRINZA MAYLIA ZAFITHREE",
+   "lp": "P"
+  },
+  {
+   "no": 14,
+   "nis": 24474,
+   "nama": "FITROTIN NAHDIYAH",
+   "lp": "P"
+  },
+  {
+   "no": 15,
+   "nis": 24475,
+   "nama": "FIZKYA NADA NAZHIFA",
+   "lp": "P"
+  },
+  {
+   "no": 16,
+   "nis": 24476,
+   "nama": "GALIH PUTRA NARENDRA",
+   "lp": "L"
+  },
+  {
+   "no": 17,
+   "nis": 24477,
+   "nama": "GENDIES PRAMESWARI KENCONO PUTRI",
+   "lp": "P"
+  },
+  {
+   "no": 18,
+   "nis": 24478,
+   "nama": "GISELLA FERNANDITA MASSIE",
+   "lp": "P"
+  },
+  {
+   "no": 19,
+   "nis": 24479,
+   "nama": "KHAIRA IZZA MAULIDA",
+   "lp": "P"
+  },
+  {
+   "no": 20,
+   "nis": 24480,
+   "nama": "LULUK FAUZIYAH",
+   "lp": "P"
+  },
+  {
+   "no": 21,
+   "nis": 24481,
+   "nama": "MUHAMMAD ADITYA YUSUF",
+   "lp": "L"
+  },
+  {
+   "no": 22,
+   "nis": 24482,
+   "nama": "MUHAMMAD AS'ADIL AZZAM",
+   "lp": "L"
+  },
+  {
+   "no": 23,
+   "nis": 24483,
+   "nama": "MUHAMMAD FAKHRI HAKIMI",
+   "lp": "L"
+  },
+  {
+   "no": 24,
+   "nis": 24484,
+   "nama": "MUHAMMAD NAQY RIZVAN FARSY",
+   "lp": "L"
+  },
+  {
+   "no": 25,
+   "nis": 24485,
+   "nama": "MUHAMMAD NURFATTAH",
+   "lp": "L"
+  },
+  {
+   "no": 26,
+   "nis": 24486,
+   "nama": "MUHAMMAD ZAKY FIRMANSYAH",
+   "lp": "L"
+  },
+  {
+   "no": 27,
+   "nis": 24487,
+   "nama": "NOVA RANGGA WIJAYA",
+   "lp": "L"
+  },
+  {
+   "no": 28,
+   "nis": 24488,
+   "nama": "OKY OCTAVIA SYAHID",
+   "lp": "P"
+  },
+  {
+   "no": 29,
+   "nis": 24489,
+   "nama": "QUEENARA ATHIFAH AHMAD",
+   "lp": "P"
+  },
+  {
+   "no": 30,
+   "nis": 24490,
+   "nama": "RARA SALSA BILLA",
+   "lp": "P"
+  },
+  {
+   "no": 31,
+   "nis": 24491,
+   "nama": "RASYA MULYANA PUTRA",
+   "lp": "L"
+  },
+  {
+   "no": 32,
+   "nis": 24492,
+   "nama": "RIZKI YUDI AT SAHRI",
+   "lp": "L"
+  },
+  {
+   "no": 33,
+   "nis": 24493,
+   "nama": "SALVA ANGGREINI PUTRI",
+   "lp": "P"
+  },
+  {
+   "no": 34,
+   "nis": 24494,
+   "nama": "SATRIA ERDUAN MARA",
+   "lp": "L"
+  },
+  {
+   "no": 35,
+   "nis": 24495,
+   "nama": "SAVANA SALSABILA",
+   "lp": "P"
+  },
+  {
+   "no": 36,
+   "nis": 24496,
+   "nama": "SHIERLY FREDICIA MAHESWARI",
+   "lp": "P"
+  },
+  {
+   "no": 37,
+   "nis": 24497,
+   "nama": "SYIFA' DWI RAMADHANI",
+   "lp": "P"
+  },
+  {
+   "no": 38,
+   "nis": 24498,
+   "nama": "YAZID HAMMID HUSAIN",
+   "lp": "L"
+  }
+ ],
+ "X-E4": [
+  {
+   "no": 1,
+   "nis": 24499,
+   "nama": "ACHMAD FATHIN ALGHAZI",
+   "lp": "L"
+  },
+  {
+   "no": 2,
+   "nis": 24500,
+   "nama": "ADE AZARIA MEE",
+   "lp": "P"
+  },
+  {
+   "no": 3,
+   "nis": 24501,
+   "nama": "ADINDA PUTRI ZAHWA AYUMI",
+   "lp": "P"
+  },
+  {
+   "no": 4,
+   "nis": 24502,
+   "nama": "ADRIAN PRADANA NUGROHO",
+   "lp": "L"
+  },
+  {
+   "no": 5,
+   "nis": 24503,
+   "nama": "AELYZYA GALUH PERMATASARY",
+   "lp": "P"
+  },
+  {
+   "no": 6,
+   "nis": 24504,
+   "nama": "AIRA SAPPHIRE PAMESWARI",
+   "lp": "P"
+  },
+  {
+   "no": 7,
+   "nis": 24505,
+   "nama": "AISYRA NAHILA FIRDAUS",
+   "lp": "P"
+  },
+  {
+   "no": 8,
+   "nis": 24506,
+   "nama": "ALIA SHOFIA DEWI",
+   "lp": "P"
+  },
+  {
+   "no": 9,
+   "nis": 24507,
+   "nama": "ARIESTA PRAJNA PARAMITA",
+   "lp": "P"
+  },
+  {
+   "no": 10,
+   "nis": 24508,
+   "nama": "ARMYTHA DEWI PRATIWI",
+   "lp": "P"
+  },
+  {
+   "no": 11,
+   "nis": 24509,
+   "nama": "AZHARA ATHA KAYYASAH SEPUTRA",
+   "lp": "P"
+  },
+  {
+   "no": 12,
+   "nis": 24510,
+   "nama": "CANDY REVALINA AYUNDIA PUTRI",
+   "lp": "P"
+  },
+  {
+   "no": 13,
+   "nis": 24511,
+   "nama": "CARISSA NATHANIA SAPUTRI",
+   "lp": "P"
+  },
+  {
+   "no": 14,
+   "nis": 24512,
+   "nama": "CINDY YOELAN OCTAVIA",
+   "lp": "P"
+  },
+  {
+   "no": 15,
+   "nis": 24513,
+   "nama": "DANA ARDAN IRFANSYAH",
+   "lp": "L"
+  },
+  {
+   "no": 16,
+   "nis": 24514,
+   "nama": "DANISA GLADYS RIFANKA",
+   "lp": "P"
+  },
+  {
+   "no": 17,
+   "nis": 24515,
+   "nama": "DAVID ADI PRATAMA",
+   "lp": "L"
+  },
+  {
+   "no": 18,
+   "nis": 24516,
+   "nama": "DINA NADZIFAH",
+   "lp": "P"
+  },
+  {
+   "no": 19,
+   "nis": 24517,
+   "nama": "EVELYN AULIA ARYASHUD",
+   "lp": "P"
+  },
+  {
+   "no": 20,
+   "nis": 24518,
+   "nama": "GAVRIL SAVERIO",
+   "lp": "L"
+  },
+  {
+   "no": 21,
+   "nis": 24519,
+   "nama": "ILHAM DWI ARYANTO",
+   "lp": "L"
+  },
+  {
+   "no": 22,
+   "nis": 24520,
+   "nama": "KANAIYA SYAFIKHA AZZAHRA",
+   "lp": "P"
+  },
+  {
+   "no": 23,
+   "nis": 24521,
+   "nama": "MEISYA ANJANI PRASIDA",
+   "lp": "P"
+  },
+  {
+   "no": 24,
+   "nis": 24522,
+   "nama": "MUHAMMAD AIDIL IHSANNUR ILMI",
+   "lp": "L"
+  },
+  {
+   "no": 25,
+   "nis": 24523,
+   "nama": "MUNDZIR EKO RAMADHAN",
+   "lp": "L"
+  },
+  {
+   "no": 26,
+   "nis": 24524,
+   "nama": "NABILA ASYIFA CHOIRONI",
+   "lp": "P"
+  },
+  {
+   "no": 27,
+   "nis": 24525,
+   "nama": "NADIA PUTRI ARILA AZ ZAHRA",
+   "lp": "P"
+  },
+  {
+   "no": 28,
+   "nis": 24526,
+   "nama": "NAFISAH SALWA EKA PUTRI",
+   "lp": "P"
+  },
+  {
+   "no": 29,
+   "nis": 24527,
+   "nama": "NAJWA AZZAHRA",
+   "lp": "P"
+  },
+  {
+   "no": 30,
+   "nis": 24528,
+   "nama": "NAUVI NOR AFFIDAH",
+   "lp": "P"
+  },
+  {
+   "no": 31,
+   "nis": 24529,
+   "nama": "NINA ARDHIONA WIDYARA",
+   "lp": "P"
+  },
+  {
+   "no": 32,
+   "nis": 24530,
+   "nama": "OKCILO DARMA ADI SAPUTRA",
+   "lp": "L"
+  },
+  {
+   "no": 33,
+   "nis": 24531,
+   "nama": "SYAFEN HANIF MEYNIZAR",
+   "lp": "P"
+  },
+  {
+   "no": 34,
+   "nis": 24532,
+   "nama": "SYIFANY DWI ANGGRAINI",
+   "lp": "P"
+  },
+  {
+   "no": 35,
+   "nis": 24533,
+   "nama": "VALDIS ARYA WIJAYA",
+   "lp": "L"
+  },
+  {
+   "no": 36,
+   "nis": 24534,
+   "nama": "YOVIE WAHYU ISLAMI PUTRA",
+   "lp": "L"
+  },
+  {
+   "no": 37,
+   "nis": 24535,
+   "nama": "ZABRINA ASHIILAH NATHANIA",
+   "lp": "P"
+  },
+  {
+   "no": 38,
+   "nis": 24536,
+   "nama": "ZACKIE MIRZA SHIDDIQ",
+   "lp": "L"
+  }
+ ],
+ "X-E5": [
+  {
+   "no": 1,
+   "nis": 24537,
+   "nama": "ALIFA SUKMA AYU DEWANTRI",
+   "lp": "P"
+  },
+  {
+   "no": 2,
+   "nis": 24538,
+   "nama": "ARYA DWI ANGGALIH LAKSANA PUTRA",
+   "lp": "L"
+  },
+  {
+   "no": 3,
+   "nis": 24539,
+   "nama": "ARZETI MAULIDINA TRIONO PUTRI",
+   "lp": "P"
+  },
+  {
+   "no": 4,
+   "nis": 24540,
+   "nama": "AYUNDA LISIANI HATTA",
+   "lp": "P"
+  },
+  {
+   "no": 5,
+   "nis": 24541,
+   "nama": "AZKA RAKHA AMRULLOH HARIANTO",
+   "lp": "L"
+  },
+  {
+   "no": 6,
+   "nis": 24542,
+   "nama": "AZKAYRA SYAQUILA ZELDA",
+   "lp": "P"
+  },
+  {
+   "no": 7,
+   "nis": 24543,
+   "nama": "BASTIAN TRICARDO ASHAR",
+   "lp": "L"
+  },
+  {
+   "no": 8,
+   "nis": 24544,
+   "nama": "BINTANY SUNU AFIFATUNNISA",
+   "lp": "P"
+  },
+  {
+   "no": 9,
+   "nis": 24545,
+   "nama": "DEFAIRA AGHNIYA",
+   "lp": "P"
+  },
+  {
+   "no": 10,
+   "nis": 24546,
+   "nama": "ELI RAHMALIA",
+   "lp": "P"
+  },
+  {
+   "no": 11,
+   "nis": 24547,
+   "nama": "GALIH SINATRIA ARIYANTO",
+   "lp": "L"
+  },
+  {
+   "no": 12,
+   "nis": 24548,
+   "nama": "IQLIMA YASMIN ZAHIRA",
+   "lp": "P"
+  },
+  {
+   "no": 13,
+   "nis": 24549,
+   "nama": "JAZIMAH RIFQOH",
+   "lp": "P"
+  },
+  {
+   "no": 14,
+   "nis": 24550,
+   "nama": "KEISHA ZEDIDAH WARDHANI",
+   "lp": "P"
+  },
+  {
+   "no": 15,
+   "nis": 24551,
+   "nama": "KIRANA LARASATI BIL-ZAINY",
+   "lp": "P"
+  },
+  {
+   "no": 16,
+   "nis": 24552,
+   "nama": "KOISYA ASY SYIFA ARETHA",
+   "lp": "P"
+  },
+  {
+   "no": 17,
+   "nis": 24553,
+   "nama": "LEVINA ASTRELLA TURINNO",
+   "lp": "P"
+  },
+  {
+   "no": 18,
+   "nis": 24554,
+   "nama": "LUVENA QUDS NATHANIA MAHMUD",
+   "lp": "P"
+  },
+  {
+   "no": 19,
+   "nis": 24555,
+   "nama": "MIFTAHUL JANNAH",
+   "lp": "P"
+  },
+  {
+   "no": 20,
+   "nis": 24556,
+   "nama": "MUHAMMAD AVICENA NABHAN KAMIL",
+   "lp": "L"
+  },
+  {
+   "no": 21,
+   "nis": 24557,
+   "nama": "MUHAMMAD NUR AROFI",
+   "lp": "L"
+  },
+  {
+   "no": 22,
+   "nis": 24558,
+   "nama": "MUHAMMAD RAFA ABDALLAH",
+   "lp": "L"
+  },
+  {
+   "no": 23,
+   "nis": 24559,
+   "nama": "NAJWA JAZILAH KOCANTY",
+   "lp": "P"
+  },
+  {
+   "no": 24,
+   "nis": 24560,
+   "nama": "NIKEN ANJANI PUJIONO",
+   "lp": "P"
+  },
+  {
+   "no": 25,
+   "nis": 24561,
+   "nama": "PRADITA AZZAKILYYN SYAHREZA",
+   "lp": "L"
+  },
+  {
+   "no": 26,
+   "nis": 24562,
+   "nama": "QUANEISHA INDRANI WIDYA DHANA",
+   "lp": "P"
+  },
+  {
+   "no": 27,
+   "nis": 24563,
+   "nama": "RAFANIA DIVI FAZILA",
+   "lp": "P"
+  },
+  {
+   "no": 28,
+   "nis": 24564,
+   "nama": "RAISYA AZKALANI JASMINE",
+   "lp": "P"
+  },
+  {
+   "no": 29,
+   "nis": 24565,
+   "nama": "RAMA DANIYAL ASAD",
+   "lp": "L"
+  },
+  {
+   "no": 30,
+   "nis": 24566,
+   "nama": "ROYHAN HANAFI HASAN",
+   "lp": "L"
+  },
+  {
+   "no": 31,
+   "nis": 24567,
+   "nama": "SATYA KENZIE KAYANA",
+   "lp": "L"
+  },
+  {
+   "no": 32,
+   "nis": 24568,
+   "nama": "SHAFA LUVIA NAFISHA AZZAHRA",
+   "lp": "P"
+  },
+  {
+   "no": 33,
+   "nis": 24569,
+   "nama": "SOFIE  ADHARISTA PUTRI",
+   "lp": "P"
+  },
+  {
+   "no": 34,
+   "nis": 24570,
+   "nama": "UNGGUL SATRIA WICAKSANA",
+   "lp": "L"
+  },
+  {
+   "no": 35,
+   "nis": 24571,
+   "nama": "VANESA MEDYA PUTRI",
+   "lp": "P"
+  },
+  {
+   "no": 36,
+   "nis": 24572,
+   "nama": "WIZDAN SYAFIRA",
+   "lp": "P"
+  },
+  {
+   "no": 37,
+   "nis": 24573,
+   "nama": "YASMIN IZZATIN PUTRI PUJIYANTO",
+   "lp": "P"
+  },
+  {
+   "no": 38,
+   "nis": 24574,
+   "nama": "YUDHA SEPTYA RAHMAWATI",
+   "lp": "P"
+  }
+ ],
+ "X-E6": [
+  {
+   "no": 1,
+   "nis": 24575,
+   "nama": "ABIGAIL CALISTA RAHMAWATI PAYS TENTOEA",
+   "lp": "P"
+  },
+  {
+   "no": 2,
+   "nis": 24576,
+   "nama": "ACHMAD ABRORI FAIZIN",
+   "lp": "L"
+  },
+  {
+   "no": 3,
+   "nis": 24577,
+   "nama": "ACHMAD ABRORU FAUZAN",
+   "lp": "L"
+  },
+  {
+   "no": 4,
+   "nis": 24578,
+   "nama": "ACHMAD BAGUS SYABANA AL MAHBUBY",
+   "lp": "L"
+  },
+  {
+   "no": 5,
+   "nis": 24579,
+   "nama": "ACHMAD WILDAN FARID RIZQULLAH",
+   "lp": "L"
+  },
+  {
+   "no": 6,
+   "nis": 24580,
+   "nama": "ADAM AL BUQORI",
+   "lp": "L"
+  },
+  {
+   "no": 7,
+   "nis": 24581,
+   "nama": "ADELIA NOVITA SARI",
+   "lp": "P"
+  },
+  {
+   "no": 8,
+   "nis": 24582,
+   "nama": "ADELIA PUTRI EKA YUNITA",
+   "lp": "P"
+  },
+  {
+   "no": 9,
+   "nis": 24583,
+   "nama": "ADELLA DWI NOVIA ERISA",
+   "lp": "P"
+  },
+  {
+   "no": 10,
+   "nis": 24584,
+   "nama": "ADHAM DIMAS ADYATAMA",
+   "lp": "L"
+  },
+  {
+   "no": 11,
+   "nis": 24585,
+   "nama": "ADHITYA RICKY PERDANA",
+   "lp": "L"
+  },
+  {
+   "no": 12,
+   "nis": 24586,
+   "nama": "ADISTY DEWI ANGGRAENI",
+   "lp": "P"
+  },
+  {
+   "no": 13,
+   "nis": 24587,
+   "nama": "ADITYA TEGAR PRANATA",
+   "lp": "L"
+  },
+  {
+   "no": 14,
+   "nis": 24588,
+   "nama": "AFAEL ARYAS PRADIKA AKBAR",
+   "lp": "L"
+  },
+  {
+   "no": 15,
+   "nis": 24589,
+   "nama": "AFIATA OPIE ANDAYANI",
+   "lp": "P"
+  },
+  {
+   "no": 16,
+   "nis": 24590,
+   "nama": "AFIF DHAMIRUS SAFWAN",
+   "lp": "L"
+  },
+  {
+   "no": 17,
+   "nis": 24591,
+   "nama": "AFKARINA DIYANATULKHOIR",
+   "lp": "P"
+  },
+  {
+   "no": 18,
+   "nis": 24592,
+   "nama": "AIRA FARISMA ZAHRA",
+   "lp": "P"
+  },
+  {
+   "no": 19,
+   "nis": 24593,
+   "nama": "AISAH YUNINGSIH",
+   "lp": "P"
+  },
+  {
+   "no": 20,
+   "nis": 24594,
+   "nama": "AISYAH AMRIZA SATYA PUTRI",
+   "lp": "P"
+  },
+  {
+   "no": 21,
+   "nis": 24595,
+   "nama": "AJENG AYU SAIFULLAH",
+   "lp": "P"
+  },
+  {
+   "no": 22,
+   "nis": 24596,
+   "nama": "AJENG PUTRI GURITNO",
+   "lp": "P"
+  },
+  {
+   "no": 23,
+   "nis": 24597,
+   "nama": "ARIE FABIAN FREFENDY",
+   "lp": "L"
+  },
+  {
+   "no": 24,
+   "nis": 24598,
+   "nama": "ASYIFA AZKA MARITZA ZAHRA",
+   "lp": "P"
+  },
+  {
+   "no": 25,
+   "nis": 24599,
+   "nama": "CHOLIFAH PUTRI WIBOWO",
+   "lp": "P"
+  },
+  {
+   "no": 26,
+   "nis": 24600,
+   "nama": "FABIAN DANENDRA DWIKI ARMAN",
+   "lp": "L"
+  },
+  {
+   "no": 27,
+   "nis": 24601,
+   "nama": "FADHILA SYAFINATUNNAJA",
+   "lp": "P"
+  },
+  {
+   "no": 28,
+   "nis": 24602,
+   "nama": "FARIDHOTUL KHUSNA",
+   "lp": "P"
+  },
+  {
+   "no": 29,
+   "nis": 24603,
+   "nama": "HERMA FADILA",
+   "lp": "P"
+  },
+  {
+   "no": 30,
+   "nis": 24604,
+   "nama": "INDRA ARIA MAULANA WIBOWO",
+   "lp": "L"
+  },
+  {
+   "no": 31,
+   "nis": 24605,
+   "nama": "KAYSA PUTRI AMINATUS ZAHRO",
+   "lp": "P"
+  },
+  {
+   "no": 32,
+   "nis": 24606,
+   "nama": "MUCHAMMAD ADITYA YUDHA PRATAMA",
+   "lp": "L"
+  },
+  {
+   "no": 33,
+   "nis": 24607,
+   "nama": "MUHAMMAD RIZAL ATHASTYA",
+   "lp": "L"
+  },
+  {
+   "no": 34,
+   "nis": 24608,
+   "nama": "NAZIFA SATRIANI PUSPITO",
+   "lp": "P"
+  },
+  {
+   "no": 35,
+   "nis": 24609,
+   "nama": "NUR ABIDATUS SHOLIKHAH",
+   "lp": "P"
+  },
+  {
+   "no": 36,
+   "nis": 24610,
+   "nama": "SYNDY GRECCIA FATIHAH",
+   "lp": "P"
+  },
+  {
+   "no": 37,
+   "nis": 24611,
+   "nama": "VELIKA LILLY SUSANTI",
+   "lp": "P"
+  },
+  {
+   "no": 38,
+   "nis": 24612,
+   "nama": "YUANITA FAJARIYAH NAFISAH",
+   "lp": "P"
+  },
+  {
+   "no": 39,
+   "nis": 24613,
+   "nama": "ZEDA ZIH RAJANA RAYYAN",
+   "lp": "L"
+  }
+ ],
+ "X-E7": [
+  {
+   "no": 1,
+   "nis": 24614,
+   "nama": "ABRILIAN PUTRI MAULIDYA",
+   "lp": "P"
+  },
+  {
+   "no": 2,
+   "nis": 24615,
+   "nama": "ACHMAD DHANI EKO SAPUTRO",
+   "lp": "L"
+  },
+  {
+   "no": 3,
+   "nis": 24616,
+   "nama": "ACHMAD FAHRIZAL FAHMI",
+   "lp": "L"
+  },
+  {
+   "no": 4,
+   "nis": 24617,
+   "nama": "ADELIA FITRI NAYLA RAMADHANI",
+   "lp": "P"
+  },
+  {
+   "no": 5,
+   "nis": 24618,
+   "nama": "AHMAD FARHAN MAULANA",
+   "lp": "L"
+  },
+  {
+   "no": 6,
+   "nis": 24619,
+   "nama": "AHMAD FATHONI MAHENDRA",
+   "lp": "L"
+  },
+  {
+   "no": 7,
+   "nis": 24620,
+   "nama": "AIDILA RAMADHANA",
+   "lp": "L"
+  },
+  {
+   "no": 8,
+   "nis": 24621,
+   "nama": "ALISHA ZIDNY KAMILA",
+   "lp": "P"
+  },
+  {
+   "no": 9,
+   "nis": 24622,
+   "nama": "AMIRA RACHMA SALSABILLAH",
+   "lp": "P"
+  },
+  {
+   "no": 10,
+   "nis": 24623,
+   "nama": "ANGGITA DWI WARDANI",
+   "lp": "P"
+  },
+  {
+   "no": 11,
+   "nis": 24624,
+   "nama": "AURORA CAHYA RAMADHANI",
+   "lp": "P"
+  },
+  {
+   "no": 12,
+   "nis": 24625,
+   "nama": "CINDY AURELIA AS-SYIFA'",
+   "lp": "P"
+  },
+  {
+   "no": 13,
+   "nis": 24626,
+   "nama": "CINTA MEISYA FERNANDA",
+   "lp": "P"
+  },
+  {
+   "no": 14,
+   "nis": 24627,
+   "nama": "FAJAR CAHYO NUGROHO",
+   "lp": "L"
+  },
+  {
+   "no": 15,
+   "nis": 24628,
+   "nama": "FASILA SAHIRAAQILA RACHMAN",
+   "lp": "P"
+  },
+  {
+   "no": 16,
+   "nis": 24629,
+   "nama": "FIKRI ESTIAWAN MAHARDIKA",
+   "lp": "L"
+  },
+  {
+   "no": 17,
+   "nis": 24630,
+   "nama": "HABIB LUCKY PERDANA",
+   "lp": "L"
+  },
+  {
+   "no": 18,
+   "nis": 24631,
+   "nama": "INDRIANA SEVINA SARI",
+   "lp": "P"
+  },
+  {
+   "no": 19,
+   "nis": 24632,
+   "nama": "KHANSA ADELIA FAWWAZ",
+   "lp": "P"
+  },
+  {
+   "no": 20,
+   "nis": 24633,
+   "nama": "LAILATUL FAIZAH",
+   "lp": "P"
+  },
+  {
+   "no": 21,
+   "nis": 24634,
+   "nama": "M. LABIB BARAAQI NAFIIS",
+   "lp": "L"
+  },
+  {
+   "no": 22,
+   "nis": 24635,
+   "nama": "MUHAMMAD RAFFA WISNU PRADANA",
+   "lp": "L"
+  },
+  {
+   "no": 23,
+   "nis": 24636,
+   "nama": "MUKHAMMAD SYAHRUL ROMADHON",
+   "lp": "L"
+  },
+  {
+   "no": 24,
+   "nis": 24637,
+   "nama": "NAILA SARAH QONITAH",
+   "lp": "P"
+  },
+  {
+   "no": 25,
+   "nis": 24638,
+   "nama": "NAILATUR RAHMAH ROJABIYAH",
+   "lp": "P"
+  },
+  {
+   "no": 26,
+   "nis": 24639,
+   "nama": "NAJWA AULIYA",
+   "lp": "P"
+  },
+  {
+   "no": 27,
+   "nis": 24640,
+   "nama": "NATASYA INDAH KUSUMA DEWI",
+   "lp": "P"
+  },
+  {
+   "no": 28,
+   "nis": 24641,
+   "nama": "NELLIE ALDEANA KHALIDA",
+   "lp": "P"
+  },
+  {
+   "no": 29,
+   "nis": 24642,
+   "nama": "NIRWANSYAH RAMADHAN",
+   "lp": "L"
+  },
+  {
+   "no": 30,
+   "nis": 24643,
+   "nama": "NISRINA NA'IIMATU RAHMADITA",
+   "lp": "P"
+  },
+  {
+   "no": 31,
+   "nis": 24644,
+   "nama": "RAZIQ HANANI PRASMA",
+   "lp": "L"
+  },
+  {
+   "no": 32,
+   "nis": 24645,
+   "nama": "REVALITA LUAILI FAUZIA RAMADHANI",
+   "lp": "P"
+  },
+  {
+   "no": 33,
+   "nis": 24646,
+   "nama": "SAFIRA NASHWA PUTRI",
+   "lp": "P"
+  },
+  {
+   "no": 34,
+   "nis": 24647,
+   "nama": "SASKYA PUTRI HARTANTI",
+   "lp": "P"
+  },
+  {
+   "no": 35,
+   "nis": 24648,
+   "nama": "SEEHAN HARDHIZA EL AFKAR",
+   "lp": "L"
+  },
+  {
+   "no": 36,
+   "nis": 24649,
+   "nama": "SEKAR AYU WAHYUNINGTYIAS",
+   "lp": "P"
+  },
+  {
+   "no": 37,
+   "nis": 24650,
+   "nama": "SITI FARIDATUS SYARIFAH",
+   "lp": "P"
+  },
+  {
+   "no": 38,
+   "nis": 24651,
+   "nama": "SYAHIDAH AMIRA BILQIST",
+   "lp": "P"
+  },
+  {
+   "no": 39,
+   "nis": 24652,
+   "nama": "SYIFA SILVIANA",
+   "lp": "P"
+  },
+  {
+   "no": 40,
+   "nis": 24653,
+   "nama": "ZAHROTUSHITA",
+   "lp": "P"
+  },
+  {
+   "no": 41,
+   "nis": 24852,
+   "nama": "GEBRYL NABILLABIB FAHMI",
+   "lp": "L"
+  }
+ ],
+ "X-E8": [
+  {
+   "no": 1,
+   "nis": 24654,
+   "nama": "AHMAD NAFI KHUSNURROHMAN",
+   "lp": "L"
+  },
+  {
+   "no": 2,
+   "nis": 24655,
+   "nama": "AHMAD SYAKUR ABDILLAH",
+   "lp": "L"
+  },
+  {
+   "no": 3,
+   "nis": 24656,
+   "nama": "AIRA DENIS PRAMULIA",
+   "lp": "P"
+  },
+  {
+   "no": 4,
+   "nis": 24657,
+   "nama": "AKHMAD DWI ZULFIKAR",
+   "lp": "L"
+  },
+  {
+   "no": 5,
+   "nis": 24658,
+   "nama": "ALFIAN FAIZ ILHAM EKA V",
+   "lp": "L"
+  },
+  {
+   "no": 6,
+   "nis": 24659,
+   "nama": "ALICIA AGATHA",
+   "lp": "P"
+  },
+  {
+   "no": 7,
+   "nis": 24660,
+   "nama": "ALICIA JASMINE KURNIAWAN",
+   "lp": "P"
+  },
+  {
+   "no": 8,
+   "nis": 24661,
+   "nama": "ALIFFIA RATU OZORA",
+   "lp": "P"
+  },
+  {
+   "no": 9,
+   "nis": 24662,
+   "nama": "ALIFYA SAKINAH PUTRI UTOMO",
+   "lp": "P"
+  },
+  {
+   "no": 10,
+   "nis": 24663,
+   "nama": "ALSHA MEYVIANTI",
+   "lp": "P"
+  },
+  {
+   "no": 11,
+   "nis": 24664,
+   "nama": "ALVINA LAILI MASUDAH",
+   "lp": "P"
+  },
+  {
+   "no": 12,
+   "nis": 24665,
+   "nama": "ALVINA NESYA AZALIA",
+   "lp": "P"
+  },
+  {
+   "no": 13,
+   "nis": 24666,
+   "nama": "AMANDA SALSABILA ELIANA",
+   "lp": "P"
+  },
+  {
+   "no": 14,
+   "nis": 24667,
+   "nama": "AMARZA YAUMI AFLAH",
+   "lp": "P"
+  },
+  {
+   "no": 15,
+   "nis": 24668,
+   "nama": "AMIROTUL IZZA MAULIDYA",
+   "lp": "P"
+  },
+  {
+   "no": 16,
+   "nis": 24669,
+   "nama": "ANANTHA RAFFI FIRMANSYAH",
+   "lp": "L"
+  },
+  {
+   "no": 17,
+   "nis": 24670,
+   "nama": "ANASYAH DENNIS NURANY",
+   "lp": "P"
+  },
+  {
+   "no": 18,
+   "nis": 24671,
+   "nama": "ANDHIKA MUHAMMAD PUTRA WICAKSANA",
+   "lp": "L"
+  },
+  {
+   "no": 19,
+   "nis": 24672,
+   "nama": "ANDREW ADIYATMA FARREL",
+   "lp": "L"
+  },
+  {
+   "no": 20,
+   "nis": 24673,
+   "nama": "ANGEL GIYATI PUTRI",
+   "lp": "P"
+  },
+  {
+   "no": 21,
+   "nis": 24674,
+   "nama": "ANGELINE SHAFIRA MAHARANI",
+   "lp": "P"
+  },
+  {
+   "no": 22,
+   "nis": 24675,
+   "nama": "ANGGI DWI KIRANI PUTRI",
+   "lp": "P"
+  },
+  {
+   "no": 23,
+   "nis": 24676,
+   "nama": "ANGGITA DIWANTI NURSIAM",
+   "lp": "P"
+  },
+  {
+   "no": 24,
+   "nis": 24677,
+   "nama": "ANNISA NAJWA NURIYAH",
+   "lp": "P"
+  },
+  {
+   "no": 25,
+   "nis": 24678,
+   "nama": "ARDEAN RENALDO KURNIAWAN",
+   "lp": "L"
+  },
+  {
+   "no": 26,
+   "nis": 24679,
+   "nama": "ARGYA ADINIA ZAVA",
+   "lp": "P"
+  },
+  {
+   "no": 27,
+   "nis": 24680,
+   "nama": "ARINDA AGUSTIN RAMADHANI",
+   "lp": "P"
+  },
+  {
+   "no": 28,
+   "nis": 24681,
+   "nama": "ASSYFA RAYA AULIA",
+   "lp": "P"
+  },
+  {
+   "no": 29,
+   "nis": 24682,
+   "nama": "ASYIFA ANINDYA YULFIA",
+   "lp": "P"
+  },
+  {
+   "no": 30,
+   "nis": 24683,
+   "nama": "ATHA NAUFAL RISNAWAN",
+   "lp": "L"
+  },
+  {
+   "no": 31,
+   "nis": 24684,
+   "nama": "AUDREY CHILLIA ANIIQAH",
+   "lp": "P"
+  },
+  {
+   "no": 32,
+   "nis": 24685,
+   "nama": "AULIA FITRIA RAMADANI",
+   "lp": "P"
+  },
+  {
+   "no": 33,
+   "nis": 24686,
+   "nama": "AULIA SABRINA",
+   "lp": "P"
+  },
+  {
+   "no": 34,
+   "nis": 24687,
+   "nama": "BAGUS WAHYU MAHESA PUTERA",
+   "lp": "L"
+  },
+  {
+   "no": 35,
+   "nis": 24688,
+   "nama": "BAYU GARUDA PRATAMA",
+   "lp": "L"
+  },
+  {
+   "no": 36,
+   "nis": 24689,
+   "nama": "BINTANG BASKARA PUTRA",
+   "lp": "L"
+  },
+  {
+   "no": 37,
+   "nis": 24690,
+   "nama": "DEVANDRA PUTRA RIANDY",
+   "lp": "L"
+  },
+  {
+   "no": 38,
+   "nis": 24691,
+   "nama": "EVALDO FAUSTA YUWAWIRA",
+   "lp": "L"
+  },
+  {
+   "no": 39,
+   "nis": 24692,
+   "nama": "FAATIH JABBAR YUSUF",
+   "lp": "L"
+  }
+ ],
+ "X-E9": [
+  {
+   "no": 1,
+   "nis": 24693,
+   "nama": "AURELLE ALISYAH PUTRI",
+   "lp": "P"
+  },
+  {
+   "no": 2,
+   "nis": 24694,
+   "nama": "AYATUL HUSNA",
+   "lp": "P"
+  },
+  {
+   "no": 3,
+   "nis": 24695,
+   "nama": "AYU INDAHWATI",
+   "lp": "P"
+  },
+  {
+   "no": 4,
+   "nis": 24696,
+   "nama": "AYUNDA NAJWA NURIL AINI",
+   "lp": "P"
+  },
+  {
+   "no": 5,
+   "nis": 24697,
+   "nama": "AZDIRA ARIFATIN NISYA",
+   "lp": "P"
+  },
+  {
+   "no": 6,
+   "nis": 24698,
+   "nama": "BALQIS SYIFA'UL WALIDAH",
+   "lp": "P"
+  },
+  {
+   "no": 7,
+   "nis": 24699,
+   "nama": "BELICIA ALCINA BEATRICE YOSELYN",
+   "lp": "P"
+  },
+  {
+   "no": 8,
+   "nis": 24700,
+   "nama": "BINTANY FAKHIRA MAS'UT",
+   "lp": "P"
+  },
+  {
+   "no": 9,
+   "nis": 24701,
+   "nama": "BUNGA AZALIA FITRIA RAMADHANI",
+   "lp": "P"
+  },
+  {
+   "no": 10,
+   "nis": 24702,
+   "nama": "CALLYSTA MAHARDIKA RAMADHANI ACHMAD",
+   "lp": "P"
+  },
+  {
+   "no": 11,
+   "nis": 24703,
+   "nama": "CHIQUITA SALSABILA AZZAHRA",
+   "lp": "P"
+  },
+  {
+   "no": 12,
+   "nis": 24704,
+   "nama": "CLARA PUTRI VANENSYAH",
+   "lp": "P"
+  },
+  {
+   "no": 13,
+   "nis": 24705,
+   "nama": "CLARISTA OCTAVIA PUTRI",
+   "lp": "P"
+  },
+  {
+   "no": 14,
+   "nis": 24706,
+   "nama": "DINDA MAULIDA FAIRUZ AZHAR",
+   "lp": "P"
+  },
+  {
+   "no": 15,
+   "nis": 24707,
+   "nama": "DINI PUTRI OCTAVIA",
+   "lp": "P"
+  },
+  {
+   "no": 16,
+   "nis": 24708,
+   "nama": "DINNA DARA PUSPITA",
+   "lp": "P"
+  },
+  {
+   "no": 17,
+   "nis": 24709,
+   "nama": "ELFA RACHMATUN NISA'",
+   "lp": "P"
+  },
+  {
+   "no": 18,
+   "nis": 24710,
+   "nama": "ELVINA RIZKI NURILLAH",
+   "lp": "P"
+  },
+  {
+   "no": 19,
+   "nis": 24711,
+   "nama": "ERVINA LAILA RAMADHANI",
+   "lp": "P"
+  },
+  {
+   "no": 20,
+   "nis": 24712,
+   "nama": "FAHRUL AVICENA AMANULLAH",
+   "lp": "L"
+  },
+  {
+   "no": 21,
+   "nis": 24713,
+   "nama": "FAIRUZ EVAN PRAYOGA",
+   "lp": "L"
+  },
+  {
+   "no": 22,
+   "nis": 24714,
+   "nama": "FAKHIRAH SAFIYAH ACHMAD",
+   "lp": "P"
+  },
+  {
+   "no": 23,
+   "nis": 24715,
+   "nama": "FAKHRY HILAL IZUDIN",
+   "lp": "L"
+  },
+  {
+   "no": 24,
+   "nis": 24716,
+   "nama": "FARA DWI OKTAVINA",
+   "lp": "P"
+  },
+  {
+   "no": 25,
+   "nis": 24717,
+   "nama": "FARHA FAKHRUN NISA",
+   "lp": "P"
+  },
+  {
+   "no": 26,
+   "nis": 24718,
+   "nama": "FATHURRAHMAN AR RAJABI",
+   "lp": "L"
+  },
+  {
+   "no": 27,
+   "nis": 24719,
+   "nama": "FATIH ALTAF ALIUDIN FATONI",
+   "lp": "L"
+  },
+  {
+   "no": 28,
+   "nis": 24720,
+   "nama": "FATIMATUZ DZAKIYAH",
+   "lp": "P"
+  },
+  {
+   "no": 29,
+   "nis": 24721,
+   "nama": "FATIMATUZ ZAHRA MARDATILAH",
+   "lp": "P"
+  },
+  {
+   "no": 30,
+   "nis": 24722,
+   "nama": "FAUZAN DZAKY ARKANA",
+   "lp": "L"
+  },
+  {
+   "no": 31,
+   "nis": 24723,
+   "nama": "FEBBERLIAN ZIDANE GOBANG PRAKOSO",
+   "lp": "L"
+  },
+  {
+   "no": 32,
+   "nis": 24724,
+   "nama": "FEBRYAN NANDA SAPUTRA",
+   "lp": "L"
+  },
+  {
+   "no": 33,
+   "nis": 24725,
+   "nama": "FINO SAMUDERA JAYA",
+   "lp": "L"
+  },
+  {
+   "no": 34,
+   "nis": 24726,
+   "nama": "FIRA JULITA ANGGRAINI",
+   "lp": "P"
+  },
+  {
+   "no": 35,
+   "nis": 24727,
+   "nama": "GANENDRA CAKRABIRAWA AL-GHAZALI",
+   "lp": "L"
+  },
+  {
+   "no": 36,
+   "nis": 24728,
+   "nama": "HABIIB ABDULLOH FADHIL GHATHFAN",
+   "lp": "L"
+  },
+  {
+   "no": 37,
+   "nis": 24729,
+   "nama": "HAFIDZ ATHA RAMADHANI MATONDANG",
+   "lp": "L"
+  },
+  {
+   "no": 38,
+   "nis": 24730,
+   "nama": "HAFIDZ IBADURRAHMAN AN-NAFI",
+   "lp": "L"
+  },
+  {
+   "no": 39,
+   "nis": 24731,
+   "nama": "HANIF MAULANA",
+   "lp": "L"
+  },
+  {
+   "no": 40,
+   "nis": 24732,
+   "nama": "ZAHWA AFIFAH AFRAH",
+   "lp": "P"
+  }
+ ],
+ "X-E10": [
+  {
+   "no": 1,
+   "nis": 24733,
+   "nama": "IBRA FIKRI ARRAFI",
+   "lp": "L"
+  },
+  {
+   "no": 2,
+   "nis": 24734,
+   "nama": "IBRAHIM AGIL JAHAR",
+   "lp": "L"
+  },
+  {
+   "no": 3,
+   "nis": 24735,
+   "nama": "IMELSYA ARINGGI",
+   "lp": "P"
+  },
+  {
+   "no": 4,
+   "nis": 24736,
+   "nama": "IRFAN PERMATA PUTRA",
+   "lp": "L"
+  },
+  {
+   "no": 5,
+   "nis": 24737,
+   "nama": "IVANDANI FAIZ NUR KOMARI",
+   "lp": "L"
+  },
+  {
+   "no": 6,
+   "nis": 24738,
+   "nama": "KAILATUL ZAHRA",
+   "lp": "P"
+  },
+  {
+   "no": 7,
+   "nis": 24739,
+   "nama": "KAYLA AFATA ROHMANI",
+   "lp": "P"
+  },
+  {
+   "no": 8,
+   "nis": 24740,
+   "nama": "KEISYA PUTERI SALSABILLA",
+   "lp": "P"
+  },
+  {
+   "no": 9,
+   "nis": 24741,
+   "nama": "KEYLA GEAVARA HABSARI",
+   "lp": "P"
+  },
+  {
+   "no": 10,
+   "nis": 24742,
+   "nama": "KHALID FAHMY HABIBUWO",
+   "lp": "L"
+  },
+  {
+   "no": 11,
+   "nis": 24743,
+   "nama": "KHANZA KANIA NADISKA",
+   "lp": "P"
+  },
+  {
+   "no": 12,
+   "nis": 24744,
+   "nama": "KHIANSA NAURA BILQIS",
+   "lp": "P"
+  },
+  {
+   "no": 13,
+   "nis": 24745,
+   "nama": "KHULAFAUR ROSYIDIN",
+   "lp": "L"
+  },
+  {
+   "no": 14,
+   "nis": 24746,
+   "nama": "KHUMAIROH SHOOBIHAH",
+   "lp": "P"
+  },
+  {
+   "no": 15,
+   "nis": 24747,
+   "nama": "KIKI AKIFAH FATIN",
+   "lp": "L"
+  },
+  {
+   "no": 16,
+   "nis": 24748,
+   "nama": "KRISHNA",
+   "lp": "L"
+  },
+  {
+   "no": 17,
+   "nis": 24749,
+   "nama": "LATIFA CAHYA KUMALA",
+   "lp": "P"
+  },
+  {
+   "no": 18,
+   "nis": 24750,
+   "nama": "LAYINA FATIMATUZZAHRO",
+   "lp": "P"
+  },
+  {
+   "no": 19,
+   "nis": 24751,
+   "nama": "LITANIA ZAHRA SAKSONO",
+   "lp": "P"
+  },
+  {
+   "no": 20,
+   "nis": 24752,
+   "nama": "M ARIFQI DWI CRESTANTO",
+   "lp": "L"
+  },
+  {
+   "no": 21,
+   "nis": 24753,
+   "nama": "M FIRDAUS BAHA' ASSURUR",
+   "lp": "L"
+  },
+  {
+   "no": 22,
+   "nis": 24754,
+   "nama": "M TAJUDDIN MULTAZAM",
+   "lp": "L"
+  },
+  {
+   "no": 23,
+   "nis": 24755,
+   "nama": "M. CHOIR JAMALUDDIN",
+   "lp": "L"
+  },
+  {
+   "no": 24,
+   "nis": 24756,
+   "nama": "MAHDOLATOL ASHIRA",
+   "lp": "P"
+  },
+  {
+   "no": 25,
+   "nis": 24757,
+   "nama": "MALVINAS FARHAN NASHUHA AL-FATIH",
+   "lp": "L"
+  },
+  {
+   "no": 26,
+   "nis": 24758,
+   "nama": "MELATI PUTRI RAMAYANTI",
+   "lp": "P"
+  },
+  {
+   "no": 27,
+   "nis": 24759,
+   "nama": "MEYTA VICKA AULIA",
+   "lp": "P"
+  },
+  {
+   "no": 28,
+   "nis": 24760,
+   "nama": "MIKAYLA QUMAIRA ANGGRAINI",
+   "lp": "P"
+  },
+  {
+   "no": 29,
+   "nis": 24761,
+   "nama": "MUHAMMAD FAHREZA ALRINURIZZAH",
+   "lp": "L"
+  },
+  {
+   "no": 30,
+   "nis": 24762,
+   "nama": "NABILA RAYANA ISKANDAR",
+   "lp": "P"
+  },
+  {
+   "no": 31,
+   "nis": 24763,
+   "nama": "NABILA THALITA ATHAYA",
+   "lp": "P"
+  },
+  {
+   "no": 32,
+   "nis": 24764,
+   "nama": "NADHIRAH ADINDA SALSABILAH",
+   "lp": "P"
+  },
+  {
+   "no": 33,
+   "nis": 24765,
+   "nama": "NADIA AMELIA PUSPITA DEWI",
+   "lp": "P"
+  },
+  {
+   "no": 34,
+   "nis": 24766,
+   "nama": "NADILA ASTY ARDANA",
+   "lp": "P"
+  },
+  {
+   "no": 35,
+   "nis": 24767,
+   "nama": "NAFISAH INAS RAMADHANI",
+   "lp": "P"
+  },
+  {
+   "no": 36,
+   "nis": 24768,
+   "nama": "NAILA SYIFA AUFA SALSABILA",
+   "lp": "P"
+  },
+  {
+   "no": 37,
+   "nis": 24769,
+   "nama": "NATASYAH DIVA MAHARANI LICHA WARDANI",
+   "lp": "P"
+  },
+  {
+   "no": 38,
+   "nis": 24770,
+   "nama": "NATIQAH LAURA PUTRI NURVIA",
+   "lp": "P"
+  },
+  {
+   "no": 39,
+   "nis": 24771,
+   "nama": "NAURA AS-SYIFAA PUTRI",
+   "lp": "P"
+  },
+  {
+   "no": 40,
+   "nis": 24772,
+   "nama": "SABRINA NOVITASARI",
+   "lp": "P"
+  }
+ ],
+ "X-E11": [
+  {
+   "no": 1,
+   "nis": 24773,
+   "nama": "IHYA ULUMMUDIN",
+   "lp": "L"
+  },
+  {
+   "no": 2,
+   "nis": 24774,
+   "nama": "KIRANA SITI MAGHFIROH BUDIMAN",
+   "lp": "P"
+  },
+  {
+   "no": 3,
+   "nis": 24775,
+   "nama": "MOCH DANANG PRANATA",
+   "lp": "L"
+  },
+  {
+   "no": 4,
+   "nis": 24776,
+   "nama": "MOCH. RAIZA PUTRA PRATAMA",
+   "lp": "L"
+  },
+  {
+   "no": 5,
+   "nis": 24777,
+   "nama": "MOHAMMAD REHAN TARDIANTO",
+   "lp": "L"
+  },
+  {
+   "no": 6,
+   "nis": 24778,
+   "nama": "MUHAMMAD ALFATH MAULANA",
+   "lp": "L"
+  },
+  {
+   "no": 7,
+   "nis": 24779,
+   "nama": "MUHAMMAD ARSA AZZA MAULANA",
+   "lp": "L"
+  },
+  {
+   "no": 8,
+   "nis": 24780,
+   "nama": "MUHAMMAD BAGUS NUGRAHA WIJAYA",
+   "lp": "L"
+  },
+  {
+   "no": 9,
+   "nis": 24781,
+   "nama": "MUHAMMAD DZAVA MIFTAHUL HUDA",
+   "lp": "L"
+  },
+  {
+   "no": 10,
+   "nis": 24782,
+   "nama": "MUHAMMAD FIRSYA DWI ADRIANSYAH",
+   "lp": "L"
+  },
+  {
+   "no": 11,
+   "nis": 24783,
+   "nama": "MUHAMMAD FITRA DWI CAHYA",
+   "lp": "L"
+  },
+  {
+   "no": 12,
+   "nis": 24784,
+   "nama": "MUHAMMAD HAFIZ AZKA AL ASFAR",
+   "lp": "L"
+  },
+  {
+   "no": 13,
+   "nis": 24785,
+   "nama": "MUHAMMAD RAFII' HUSAIN",
+   "lp": "L"
+  },
+  {
+   "no": 14,
+   "nis": 24786,
+   "nama": "MUHAMMAD SAYYIDIL MUHSININ",
+   "lp": "L"
+  },
+  {
+   "no": 15,
+   "nis": 24787,
+   "nama": "MUHAMMAD YUDHA PRAHASTA",
+   "lp": "L"
+  },
+  {
+   "no": 16,
+   "nis": 24788,
+   "nama": "MUKHAMMAD RADITYA DWI PUTRA ARDHANI",
+   "lp": "L"
+  },
+  {
+   "no": 17,
+   "nis": 24789,
+   "nama": "NAUFAL WIRA BINTANG AUGUSTA",
+   "lp": "L"
+  },
+  {
+   "no": 18,
+   "nis": 24790,
+   "nama": "NAYLA PUTRI APRILIA SUWANDI",
+   "lp": "P"
+  },
+  {
+   "no": 19,
+   "nis": 24791,
+   "nama": "NAYLA WARDATUS ZAHRA",
+   "lp": "P"
+  },
+  {
+   "no": 20,
+   "nis": 24792,
+   "nama": "NAZALITA IKO SEPTIA DEWI",
+   "lp": "P"
+  },
+  {
+   "no": 21,
+   "nis": 24793,
+   "nama": "NAZWA CLARISSA ALMIRA PUTRI",
+   "lp": "P"
+  },
+  {
+   "no": 22,
+   "nis": 24794,
+   "nama": "NAZWA SALSABILAH",
+   "lp": "P"
+  },
+  {
+   "no": 23,
+   "nis": 24795,
+   "nama": "NAZWA ZAIRA PRADITA MAYASARI",
+   "lp": "P"
+  },
+  {
+   "no": 24,
+   "nis": 24796,
+   "nama": "NESHA MARGARETHA",
+   "lp": "P"
+  },
+  {
+   "no": 25,
+   "nis": 24797,
+   "nama": "NEYLANA ANGGRAENI",
+   "lp": "P"
+  },
+  {
+   "no": 26,
+   "nis": 24798,
+   "nama": "NIA RAMADHANI PUTRI",
+   "lp": "P"
+  },
+  {
+   "no": 27,
+   "nis": 24799,
+   "nama": "NIYAN INSAN LESTARI",
+   "lp": "P"
+  },
+  {
+   "no": 28,
+   "nis": 24800,
+   "nama": "NUR AZIZAH ISNAINI",
+   "lp": "P"
+  },
+  {
+   "no": 29,
+   "nis": 24801,
+   "nama": "NURUS SIFA APRILIA",
+   "lp": "P"
+  },
+  {
+   "no": 30,
+   "nis": 24802,
+   "nama": "PUTRI KARUNIA ROSALIN",
+   "lp": "P"
+  },
+  {
+   "no": 31,
+   "nis": 24803,
+   "nama": "QUEENYTA AMELIVIA MUNIKA",
+   "lp": "P"
+  },
+  {
+   "no": 32,
+   "nis": 24804,
+   "nama": "QUENBY AREECIA QURROTA 'AINI",
+   "lp": "P"
+  },
+  {
+   "no": 33,
+   "nis": 24805,
+   "nama": "RAHMA ISNA FITRIANI AINUN NADHIFAH",
+   "lp": "P"
+  },
+  {
+   "no": 34,
+   "nis": 24806,
+   "nama": "RANIA ALIKA PUTRI",
+   "lp": "P"
+  },
+  {
+   "no": 35,
+   "nis": 24807,
+   "nama": "RASYA ANDIKA PRATAMA",
+   "lp": "L"
+  },
+  {
+   "no": 36,
+   "nis": 24808,
+   "nama": "RETTA DWI KHOLIFIAH",
+   "lp": "P"
+  },
+  {
+   "no": 37,
+   "nis": 24809,
+   "nama": "SALLIMA HASSYA AURALLEA",
+   "lp": "P"
+  },
+  {
+   "no": 38,
+   "nis": 24810,
+   "nama": "SALVIA NANDITYA PUTRI",
+   "lp": "P"
+  },
+  {
+   "no": 39,
+   "nis": 24811,
+   "nama": "SASKIA RAFIFAH ARTANTI",
+   "lp": "P"
+  }
+ ],
+ "X-E12": [
+  {
+   "no": 1,
+   "nis": 24812,
+   "nama": "PANDU MAHARDHIKA ARIA PUTRA",
+   "lp": "L"
+  },
+  {
+   "no": 2,
+   "nis": 24813,
+   "nama": "RADITHYA WIRASENA IBNU ZAKARIA",
+   "lp": "L"
+  },
+  {
+   "no": 3,
+   "nis": 24814,
+   "nama": "RAFIAN ARTA WIRAHARJA",
+   "lp": "L"
+  },
+  {
+   "no": 4,
+   "nis": 24815,
+   "nama": "RAFIF AIDHAN MAHESWARA",
+   "lp": "L"
+  },
+  {
+   "no": 5,
+   "nis": 24816,
+   "nama": "RAFKIANO ASYAFEE FEBRIANSYAH",
+   "lp": "L"
+  },
+  {
+   "no": 6,
+   "nis": 24817,
+   "nama": "RAMADHAN TEGAR SISWANTO",
+   "lp": "L"
+  },
+  {
+   "no": 7,
+   "nis": 24818,
+   "nama": "RENIA SARI",
+   "lp": "P"
+  },
+  {
+   "no": 8,
+   "nis": 24819,
+   "nama": "RESTU ADAM SETIAWAN",
+   "lp": "L"
+  },
+  {
+   "no": 9,
+   "nis": 24820,
+   "nama": "REZONDY WIDYA MESIYYAKH",
+   "lp": "L"
+  },
+  {
+   "no": 10,
+   "nis": 24821,
+   "nama": "RICO YEVANO PUTRA",
+   "lp": "L"
+  },
+  {
+   "no": 11,
+   "nis": 24822,
+   "nama": "RIZKY RAMADHAN AMBAROCHMAN",
+   "lp": "L"
+  },
+  {
+   "no": 12,
+   "nis": 24823,
+   "nama": "SAYU ANJANI",
+   "lp": "P"
+  },
+  {
+   "no": 13,
+   "nis": 24824,
+   "nama": "SHAFA BARA SALSABILA",
+   "lp": "P"
+  },
+  {
+   "no": 14,
+   "nis": 24825,
+   "nama": "SHAFA EVELYN ZEVANA",
+   "lp": "P"
+  },
+  {
+   "no": 15,
+   "nis": 24826,
+   "nama": "SHELLA TRY LESTARI",
+   "lp": "P"
+  },
+  {
+   "no": 16,
+   "nis": 24827,
+   "nama": "SHOBRI SETYAWAN",
+   "lp": "L"
+  },
+  {
+   "no": 17,
+   "nis": 24828,
+   "nama": "SHOFIYAH DWI ANGGRAENI",
+   "lp": "P"
+  },
+  {
+   "no": 18,
+   "nis": 24829,
+   "nama": "SITI AINUR RAHMA",
+   "lp": "P"
+  },
+  {
+   "no": 19,
+   "nis": 24830,
+   "nama": "SITI NURHALIZAH",
+   "lp": "P"
+  },
+  {
+   "no": 20,
+   "nis": 24831,
+   "nama": "SYAFIRA ZAHIYA MALIK",
+   "lp": "P"
+  },
+  {
+   "no": 21,
+   "nis": 24832,
+   "nama": "SYIFA VIORENZA AYUNDA SETIAWAN",
+   "lp": "P"
+  },
+  {
+   "no": 22,
+   "nis": 24833,
+   "nama": "TABINA LINA SALMA",
+   "lp": "P"
+  },
+  {
+   "no": 23,
+   "nis": 24834,
+   "nama": "TIARA DEVITA RAHAYU",
+   "lp": "P"
+  },
+  {
+   "no": 24,
+   "nis": 24835,
+   "nama": "TIRTA RULI JUNIAR",
+   "lp": "L"
+  },
+  {
+   "no": 25,
+   "nis": 24836,
+   "nama": "TSABITAH NAILAH SHIFWAH",
+   "lp": "P"
+  },
+  {
+   "no": 26,
+   "nis": 24837,
+   "nama": "UMI RIZKA NUR ANISAH",
+   "lp": "P"
+  },
+  {
+   "no": 27,
+   "nis": 24838,
+   "nama": "UNGGUL ALIF SAPUTRA",
+   "lp": "L"
+  },
+  {
+   "no": 28,
+   "nis": 24839,
+   "nama": "VANESA PUTRI RAMADHANI",
+   "lp": "P"
+  },
+  {
+   "no": 29,
+   "nis": 24840,
+   "nama": "VANIA PUTRI TERTIA",
+   "lp": "P"
+  },
+  {
+   "no": 30,
+   "nis": 24841,
+   "nama": "VARISHA DZAKIYAH PUTRI",
+   "lp": "P"
+  },
+  {
+   "no": 31,
+   "nis": 24842,
+   "nama": "VIOLETA KISSA AVARIELLA",
+   "lp": "P"
+  },
+  {
+   "no": 32,
+   "nis": 24843,
+   "nama": "YAAHABI PURNIAWAN YULYANTO",
+   "lp": "L"
+  },
+  {
+   "no": 33,
+   "nis": 24844,
+   "nama": "YUHANISA AULIYA RAMADHANI",
+   "lp": "P"
+  },
+  {
+   "no": 34,
+   "nis": 24845,
+   "nama": "ZAFIRA KHANZA CYZARINE",
+   "lp": "P"
+  },
+  {
+   "no": 35,
+   "nis": 24846,
+   "nama": "ZAHIRA ASYIFA RAHMA",
+   "lp": "P"
+  },
+  {
+   "no": 36,
+   "nis": 24847,
+   "nama": "ZAHRA SYAFIRA ALFIA INURO",
+   "lp": "P"
+  },
+  {
+   "no": 37,
+   "nis": 24848,
+   "nama": "ZASKIA RESTU INDAH MAGHFUROH",
+   "lp": "P"
+  },
+  {
+   "no": 38,
+   "nis": 24849,
+   "nama": "ZHANNUBAH SYAZA SYAQINA ASYANTI NOER",
+   "lp": "P"
+  },
+  {
+   "no": 39,
+   "nis": 24850,
+   "nama": "ZIFARAH AYU ANINDYA PUTRI",
+   "lp": "P"
+  },
+  {
+   "no": 40,
+   "nis": 24851,
+   "nama": "ZULFA ULINNUHA FILLAH",
+   "lp": "P"
+  }
+ ]
+};
+
+/* ===== Sumber data: Google Sheet (hasil kiriman kuis) ===== */
+var SHEET_ID = '1zhoPe8khrK8Kr7MLGY2oLENQVbI1QVszJrOzVoxLdTI';
+var GID = '681932755';
+var CSV_URL = 'https://docs.google.com/spreadsheets/d/' + SHEET_ID + '/gviz/tq?tqx=out:csv&gid=' + GID;
+var REFRESH_MS = 30000;
+
+var view = {mode: 'overview', kelas: null, q: ''};
+var subs = [];            // semua baris hasil dari spreadsheet, sudah diproses
+var lastUpdated = null;
+var fetching = false;
+var fetchErr = '';
+var app = document.getElementById('app');
+
+/* ---------- util ---------- */
+function norm(s){
+  return (s==null?'':String(s)).toUpperCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'')
+    .replace(/[^A-Z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+}
+function normKelas(s){
+  var m = String(s==null?'':s).toUpperCase().match(/X\s*-?\s*E\s*-?\s*(\d{1,2})/);
+  return m ? ('X-E'+(+m[1])) : norm(s).replace(/\s+/g,'');
+}
+function tokenScore(a,b){ // kemiripan kasar berbasis kata, untuk perbedaan ejaan kecil
+  if(a===b) return 1;
+  if(!a||!b) return 0;
+  var ta=a.split(' ').filter(Boolean), tb=b.split(' ').filter(Boolean);
+  if(!ta.length||!tb.length) return 0;
+  var hit=0;
+  ta.forEach(function(w){ if(tb.indexOf(w)>-1) hit++; else if(tb.some(function(x){return x.length>2&&w.length>2&&(x.indexOf(w)>-1||w.indexOf(x)>-1)})) hit+=0.6; });
+  return hit/Math.max(ta.length,tb.length);
+}
+function fmtTime(d){
+  try{return d.toLocaleString('id-ID',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}catch(e){return ''}
+}
+
+/* ---------- parser CSV (menangani tanda kutip, koma, baris baru di dalam sel) ---------- */
+function parseCSV(text){
+  var rows=[],row=[],cur='',inQ=false;
+  for(var i=0;i<text.length;i++){
+    var c=text[i];
+    if(inQ){
+      if(c==='"'){ if(text[i+1]==='"'){cur+='"';i++;} else inQ=false; }
+      else cur+=c;
+    }else{
+      if(c==='"') inQ=true;
+      else if(c===','){row.push(cur);cur='';}
+      else if(c==='\n'){row.push(cur);rows.push(row);row=[];cur='';}
+      else if(c==='\r'){/* skip */}
+      else cur+=c;
+    }
+  }
+  row.push(cur);rows.push(row);
+  return rows.filter(function(r){return r.length>1||r[0]!==''});
+}
+
+function colIdx(header,regex){for(var i=0;i<header.length;i++){if(regex.test(header[i]))return i}return -1}
+
+function processCSV(text){
+  var rows = parseCSV(text);
+  if(!rows.length) return [];
+  var header = rows[0].map(function(h){return String(h||'')});
+  var iKelas=colIdx(header,/kelas/i), iNama=colIdx(header,/nama/i), iSesi=colIdx(header,/sesi/i),
+      iNilai=colIdx(header,/nilai/i), iMode=colIdx(header,/mode/i), iSelesai=colIdx(header,/selesai/i),
+      iWaktu=colIdx(header,/timestamp|stempel waktu|waktu/i);
+  if(iWaktu<0) iWaktu=0;
+  var out=[];
+  for(var r=1;r<rows.length;r++){
+    var row=rows[r];
+    if(!row.join('').trim()) continue;
+    var nama = iNama>=0?row[iNama]:'';
+    if(!nama || !nama.trim()) continue;
+    out.push({
+      kelasRaw: iKelas>=0?row[iKelas]:'', kelas: normKelas(iKelas>=0?row[iKelas]:''),
+      namaRaw: nama, nama: norm(nama),
+      sesi: iSesi>=0?row[iSesi]:'', nilai: iNilai>=0?row[iNilai]:'', mode: iMode>=0?row[iMode]:'',
+      selesai: iSelesai>=0?row[iSelesai]:'', waktu: iWaktu>=0?row[iWaktu]:''
+    });
+  }
+  return out;
+}
+
+/* ---------- pencocokan siswa <-> kiriman ---------- */
+function matchFor(kelas,namaNorm){
+  var cands = subs.filter(function(s){return s.kelas===kelas});
+  var best=null,bestScore=0;
+  cands.forEach(function(s){
+    var sc = s.nama===namaNorm ? 1 : tokenScore(namaNorm,s.nama);
+    if(sc>bestScore){bestScore=sc;best=s}
+  });
+  return bestScore>=0.5 ? best : null;
+}
+function statusFor(kelasKey,siswa){
+  var found = matchFor(kelasKey, norm(siswa.nama));
+  return found ? {done:true, info:found} : {done:false, info:null};
+}
+
+/* ---------- ambil data ---------- */
+function fetchData(manual){
+  if(fetching) return;
+  fetching=true; fetchErr=''; render();
+  var url = CSV_URL + '&_=' + Date.now();
+  fetch(url).then(function(r){
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    return r.text();
+  }).then(function(text){
+    if(/^\s*<|<!DOCTYPE/i.test(text)) throw new Error('not-csv');
+    subs = processCSV(text);
+    lastUpdated = new Date();
+    fetching=false; render();
+  }).catch(function(err){
+    fetching=false;
+    fetchErr = (String(err.message||err)==='not-csv')
+      ? 'Spreadsheet belum bisa diakses publik. Pastikan sudah di-Share sebagai "Siapa saja yang punya link bisa Lihat".'
+      : 'Gagal memuat data (periksa koneksi internet). Akan dicoba lagi otomatis.';
+    render();
+  });
+}
+
+/* ---------- render ---------- */
+function classList(){return Object.keys(ROSTER).sort(function(a,b){return (+a.slice(3))-(+b.slice(3))})}
+
+function render(){
+  var h='<h1>📋 Cek Status Pengerjaan</h1><p class="sub">SAS Ekonomi — Kelas X-E1 s.d. X-E12</p>';
+  h+='<div class="warnbox">Status dicocokkan otomatis dari nama di spreadsheet guru. Perbedaan ejaan kecil masih ditoleransi; yang utama nama siswa terdaftar di kelasnya.</div>';
+
+  if(fetchErr) h+='<div class="err" style="margin-bottom:14px">⚠️ '+fetchErr+'</div>';
+
+  if(view.mode==='overview'){
+    h+='<div class="card"><div class="row"><input type="search" id="q" placeholder="Cari nama siswa di semua kelas..." value="'+esc(view.q)+'"></div>';
+    if(view.q.trim()){
+      h+=renderSearch(view.q);
+    }else{
+      h+='<div class="grid" style="margin-top:12px">';
+      classList().forEach(function(k){
+        var roster=ROSTER[k];
+        var cnt=roster.filter(function(s){return statusFor(k,s).done}).length;
+        var pct=Math.round(cnt/roster.length*100);
+        h+='<button class="gcell" data-k="'+k+'"><b>'+k+'</b><span>'+cnt+' / '+roster.length+' sudah</span><div class="bar"><i style="width:'+pct+'%"></i></div></button>';
+      });
+      h+='</div>';
+    }
+    h+='</div>';
+  }else{
+    var k=view.kelas, roster=ROSTER[k]||[];
+    var rows = roster.map(function(s){return {s:s, st:statusFor(k,s)}});
+    var done = rows.filter(function(x){return x.st.done}).length;
+    h+='<button class="back" id="back">← Kembali ke semua kelas</button>';
+    h+='<div class="card"><div class="sum">'+k+' — '+done+' dari '+roster.length+' siswa sudah mengerjakan</div>';
+    h+='<div class="tw"><table><thead><tr><th>No</th><th>Nama</th><th>Status</th><th>Terakhir</th></tr></thead><tbody>';
+    rows.forEach(function(x){
+      var s=x.s, st=x.st;
+      var ket = st.done ? (esc(st.info.mode||st.info.sesi||'')+(st.info.nilai?' · Nilai '+esc(st.info.nilai):'')) : '';
+      h+='<tr><td>'+s.no+'</td><td>'+esc(s.nama)+'</td><td>'+(st.done?'<span class="pill ok">✅ Sudah</span>':'<span class="pill no">⏳ Belum</span>')+'</td><td class="small">'+ket+'</td></tr>';
+    });
+    h+='</tbody></table></div></div>';
+  }
+
+  h+='<div class="card"><div class="row"><button class="ac" id="rf">🔄 Perbarui sekarang</button>';
+  h+='<div class="meta">'+(fetching?'<span class="dot"></span> Memuat...':'')+(lastUpdated?('Terakhir diperbarui '+fmtTime(lastUpdated)):'')+' · otomatis tiap 30 detik</div></div></div>';
+
+  app.innerHTML=h;
+  bind();
+}
+
+function renderSearch(q){
+  var qn=norm(q);
+  var hits=[];
+  classList().forEach(function(k){
+    ROSTER[k].forEach(function(s){ if(norm(s.nama).indexOf(qn)>-1) hits.push({k:k,s:s}); });
+  });
+  if(!hits.length) return '<p class="small" style="margin-top:12px">Tidak ditemukan nama yang cocok.</p>';
+  var h='<div class="tw" style="margin-top:12px"><table><thead><tr><th>Nama</th><th>Kelas</th><th>Status</th></tr></thead><tbody>';
+  hits.slice(0,40).forEach(function(x){
+    var st=statusFor(x.k,x.s);
+    h+='<tr><td>'+esc(x.s.nama)+'</td><td>'+x.k+'</td><td>'+(st.done?'<span class="pill ok">✅ Sudah</span>':'<span class="pill no">⏳ Belum</span>')+'</td></tr>';
+  });
+  h+='</tbody></table></div>';
+  return h;
+}
+
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+
+function bind(){
+  var q=document.getElementById('q');
+  if(q){ q.oninput=function(){view.q=q.value;render();}; q.focus(); q.selectionStart=q.selectionEnd=q.value.length; }
+  var back=document.getElementById('back');
+  if(back) back.onclick=function(){view.mode='overview';render()};
+  var rf=document.getElementById('rf');
+  if(rf) rf.onclick=function(){fetchData(true)};
+  document.querySelectorAll('.gcell').forEach(function(b){
+    b.onclick=function(){view.mode='kelas';view.kelas=b.dataset.k;render()};
+  });
+}
+
+render();
+fetchData();
+setInterval(function(){fetchData()}, REFRESH_MS);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)fetchData()});
+</script>
+</body>
+</html>
